@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Салон красоты - Telegram Mini App</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        /* Стили как в мобильной версии */
+        :root {
+            --primary-color: #6A4C93;
+            --background-color: #f5f5f5;
+            --surface-color: #ffffff;
+            --text-color: #212121;
+            --text-secondary: #757575;
+            --light-gray: #F5F5F5;
+            --shadow: 0 2px 8px rgba(106, 76, 147, 0.15);
+            --shadow-hover: 0 4px 16px rgba(106, 76, 147, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.4;
+            padding: 16px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .tg-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-align: center;
+            color: var(--primary-color);
+        }
+
+        .tg-subtitle {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .tg-button {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin: 8px 0;
+            box-shadow: var(--shadow);
+        }
+
+        .tg-button:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .tg-button:active {
+            transform: translateY(0);
+        }
+
+        .tg-card {
+            background-color: var(--surface-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 8px 0;
+            box-shadow: var(--shadow);
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+        .tg-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mb-16 {
+            margin-bottom: 16px;
+        }
+
+        .mt-16 {
+            margin-top: 16px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            background-color: var(--surface-color);
+            color: var(--text-color);
+            margin: 8px 0;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(106, 76, 147, 0.1);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        /* Специальные стили для карточек категорий */
+        .category-card {
+            background-color: var(--surface-color);
+            border-radius: 16px;
+            padding: 24px;
+            margin: 8px 0;
+            box-shadow: var(--shadow);
+            border: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .category-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .category-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .category-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-bottom: 8px;
+        }
+
+        .category-description {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        /* Стили для карточек услуг */
+        .service-card {
+            background-color: var(--surface-color);
+            border-radius: 16px;
+            padding: 20px;
+            margin: 8px 0;
+            box-shadow: var(--shadow);
+            border: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .service-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .service-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-color);
+            margin-bottom: 8px;
+        }
+
+        .service-description {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            line-height: 1.4;
+        }
+
+        .service-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .service-detail {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .service-detail-icon {
+            font-size: 16px;
+        }
+
+        /* Стили для кнопок даты и времени */
+        .date-button, .time-button {
+            background-color: var(--surface-color);
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .date-button:hover, .time-button:hover {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .date-button.selected, .time-button.selected {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            box-shadow: var(--shadow);
+        }
+
+        /* Стили для экрана успеха */
+        .success-icon {
+            font-size: 64px;
+            margin-bottom: 24px;
+            display: block;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Главный экран -->
+        <div id="homeScreen">
+            <div class="tg-title mb-16">
+                💅 Добро пожаловать в наш салон красоты!
+            </div>
+            
+            <div class="tg-subtitle mb-16">
+                Выберите услугу и запишитесь на удобное время
+            </div>
+
+            <button class="tg-button" onclick="showCategories()">
+                Выбрать услугу
+            </button>
+
+            <div class="tg-card">
+                <div class="tg-subtitle" style="font-size: 14px;">
+                    📱 Telegram Mini App для записи в салон красоты
+                </div>
+            </div>
+        </div>
+
+        <!-- Экран категорий -->
+        <div id="categoriesScreen" class="hidden">
+            <div class="tg-title">Выберите услугу</div>
+            <div class="tg-subtitle">Выберите категорию услуг для записи</div>
+
+            <div class="grid">
+                <div class="category-card" onclick="selectCategory('manicure')">
+                    <span class="category-icon">💅</span>
+                    <div class="category-title">Маникюр</div>
+                    <div class="category-description">Услуги по уходу за ногтями</div>
+                </div>
+
+                <div class="category-card" onclick="selectCategory('haircut')">
+                    <span class="category-icon">✂️</span>
+                    <div class="category-title">Стрижки</div>
+                    <div class="category-description">Парикмахерские услуги</div>
+                </div>
+
+                <div class="category-card" onclick="selectCategory('cosmetology')">
+                    <span class="category-icon">✨</span>
+                    <div class="category-title">Косметология</div>
+                    <div class="category-description">Услуги по уходу за кожей</div>
+                </div>
+            </div>
+
+            <button class="tg-button" onclick="showHome()">
+                Назад
+            </button>
+        </div>
+
+        <!-- Экран услуг -->
+        <div id="servicesScreen" class="hidden">
+            <div id="servicesTitle" class="tg-title"></div>
+            <div class="tg-subtitle">Выберите услугу для записи</div>
+
+            <div id="servicesList" class="grid"></div>
+
+            <button class="tg-button" onclick="showCategories()">
+                Назад
+            </button>
+        </div>
+
+        <!-- Экран выбора времени -->
+        <div id="datetimeScreen" class="hidden">
+            <div class="tg-title">Выберите время</div>
+            
+            <div class="tg-card">
+                <div id="selectedServiceName" class="tg-title" style="font-size: 18px;"></div>
+                <div class="tg-subtitle" style="font-size: 14px;">Выберите удобную дату и время</div>
+            </div>
+
+            <div class="tg-title" style="font-size: 16px; margin-top: 16px;">Доступные даты:</div>
+            
+            <div id="datesList" class="grid grid-2" style="margin-bottom: 16px;"></div>
+
+            <div id="timesSection" class="hidden">
+                <div class="tg-title" style="font-size: 16px;">Доступное время:</div>
+                <div id="timesList" class="grid grid-2" style="margin-bottom: 16px;"></div>
+            </div>
+
+            <div id="confirmSection" class="hidden">
+                <div class="tg-card">
+                    <div id="selectedDateTime" class="tg-subtitle" style="text-align: center; margin-bottom: 16px;"></div>
+                    <button class="tg-button" onclick="showConfirmation()">
+                        Продолжить
+                    </button>
+                </div>
+            </div>
+
+            <button class="tg-button" onclick="showServices()">
+                Назад
+            </button>
+        </div>
+
+        <!-- Экран подтверждения -->
+        <div id="confirmationScreen" class="hidden">
+            <div class="tg-title">Подтверждение записи</div>
+            
+            <div class="tg-card">
+                <div id="confirmServiceName" class="tg-title" style="font-size: 18px;"></div>
+                <div id="confirmDateTime" class="tg-subtitle"></div>
+            </div>
+
+            <div class="tg-title" style="font-size: 16px; margin-top: 16px;">Ваши данные:</div>
+
+            <div class="tg-card">
+                <div style="margin-bottom: 16px;">
+                    <label>Имя *</label>
+                    <input type="text" id="clientName" placeholder="Введите ваше имя">
+                </div>
+
+                <div style="margin-bottom: 16px;">
+                    <label>Телефон *</label>
+                    <input type="tel" id="clientPhone" placeholder="+7 (999) 123-45-67">
+                </div>
+
+                <div>
+                    <label>Комментарий (необязательно)</label>
+                    <textarea id="notes" placeholder="Дополнительные пожелания..." rows="3"></textarea>
+                </div>
+            </div>
+
+            <button class="tg-button" onclick="createAppointment()">
+                Записаться
+            </button>
+
+            <button class="tg-button" onclick="showDateTime()">
+                Назад
+            </button>
+        </div>
+
+        <!-- Экран успеха -->
+        <div id="successScreen" class="hidden">
+            <div class="text-center">
+                <span class="success-icon">✅</span>
+                
+                <div class="tg-title mb-16">
+                    Запись успешно создана!
+                </div>
+                
+                <div class="tg-subtitle mb-16">
+                    Мы свяжемся с вами для подтверждения записи
+                </div>
+
+                <div class="tg-card">
+                    <div class="tg-subtitle" style="font-size: 14px;">
+                        📞 Если у вас есть вопросы, звоните нам
+                    </div>
+                    <div style="font-weight: 600; color: var(--primary-color); margin-top: 8px;">
+                        +7 (999) 123-45-67
+                    </div>
+                </div>
+
+                <button class="tg-button" onclick="showHome()" style="margin-top: 24px;">
+                    Создать новую запись
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Данные приложения
+        let currentCategory = '';
+        let currentService = '';
+        let selectedDate = '';
+        let selectedTime = '';
+
+        // Услуги по категориям
+        const services = {
+            manicure: [
+                { id: '1', name: 'Классический маникюр', description: 'Обрезной маникюр с покрытием', price: 1500, duration: 60 },
+                { id: '2', name: 'Покрытие гель-лаком', description: 'Маникюр с покрытием гель-лаком', price: 2000, duration: 90 }
+            ],
+            haircut: [
+                { id: '3', name: 'Женская стрижка', description: 'Стрижка и укладка для женщин', price: 2500, duration: 60 },
+                { id: '4', name: 'Мужская стрижка', description: 'Классическая мужская стрижка', price: 1500, duration: 30 }
+            ],
+            cosmetology: [
+                { id: '5', name: 'Чистка лица', description: 'Глубокая чистка лица', price: 3000, duration: 90 },
+                { id: '6', name: 'Массаж лица', description: 'Расслабляющий массаж лица', price: 2500, duration: 60 }
+            ]
+        };
+
+        // Навигация
+        function showScreen(screenId) {
+            document.querySelectorAll('[id$="Screen"]').forEach(screen => {
+                screen.classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        function showHome() {
+            showScreen('homeScreen');
+        }
+
+        function showCategories() {
+            showScreen('categoriesScreen');
+        }
+
+        function showServices() {
+            showScreen('servicesScreen');
+        }
+
+        function showDateTime() {
+            showScreen('datetimeScreen');
+        }
+
+        function showConfirmation() {
+            showScreen('confirmationScreen');
+        }
+
+        function showSuccess() {
+            showScreen('successScreen');
+        }
+
+        // Выбор категории
+        function selectCategory(category) {
+            currentCategory = category;
+            
+            const categoryNames = {
+                manicure: 'Маникюр',
+                haircut: 'Стрижки',
+                cosmetology: 'Косметология'
+            };
+
+            document.getElementById('servicesTitle').textContent = categoryNames[category];
+            
+            const servicesList = document.getElementById('servicesList');
+            servicesList.innerHTML = '';
+
+            services[category].forEach(service => {
+                const serviceCard = document.createElement('div');
+                serviceCard.className = 'service-card';
+                serviceCard.onclick = () => selectService(service);
+                serviceCard.innerHTML = `
+                    <div class="service-title">${service.name}</div>
+                    <div class="service-description">${service.description}</div>
+                    
+                    <div class="service-details">
+                        <div class="service-detail">
+                            <span class="service-detail-icon">💰</span>
+                            <span>${service.price.toLocaleString()} ₽</span>
+                        </div>
+                        
+                        <div class="service-detail">
+                            <span class="service-detail-icon">⏱️</span>
+                            <span>${service.duration}м</span>
+                        </div>
+                    </div>
+                `;
+                servicesList.appendChild(serviceCard);
+            });
+
+            showServices();
+        }
+
+        // Выбор услуги
+        function selectService(service) {
+            currentService = service;
+            document.getElementById('selectedServiceName').textContent = service.name;
+            
+            // Генерируем доступные даты
+            generateDates();
+            showDateTime();
+        }
+
+        // Генерация дат
+        function generateDates() {
+            const datesList = document.getElementById('datesList');
+            datesList.innerHTML = '';
+
+            const today = new Date();
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(today);
+                date.setDate(today.getDate() + i);
+                const dateString = date.toISOString().split('T')[0];
+                
+                const dateButton = document.createElement('button');
+                dateButton.className = 'date-button';
+                dateButton.textContent = formatDate(dateString);
+                dateButton.onclick = () => selectDate(dateString);
+                
+                datesList.appendChild(dateButton);
+            }
+        }
+
+        // Выбор даты
+        function selectDate(date) {
+            selectedDate = date;
+            
+            // Убираем выделение с предыдущих кнопок
+            document.querySelectorAll('.date-button').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            // Выделяем выбранную дату
+            event.target.classList.add('selected');
+            
+            document.getElementById('timesSection').classList.remove('hidden');
+            
+            // Генерируем доступные времена
+            generateTimes();
+        }
+
+        // Генерация времени
+        function generateTimes() {
+            const timesList = document.getElementById('timesList');
+            timesList.innerHTML = '';
+
+            const times = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
+            
+            times.forEach(time => {
+                const timeButton = document.createElement('button');
+                timeButton.className = 'time-button';
+                timeButton.textContent = time;
+                timeButton.onclick = () => selectTime(time);
+                
+                timesList.appendChild(timeButton);
+            });
+        }
+
+        // Выбор времени
+        function selectTime(time) {
+            selectedTime = time;
+            
+            // Убираем выделение с предыдущих кнопок
+            document.querySelectorAll('.time-button').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            // Выделяем выбранное время
+            event.target.classList.add('selected');
+            
+            document.getElementById('confirmSection').classList.remove('hidden');
+            
+            const selectedDateTime = document.getElementById('selectedDateTime');
+            selectedDateTime.textContent = `Выбрано: ${formatDate(selectedDate)} в ${selectedTime}`;
+        }
+
+        // Создание записи
+        async function createAppointment() {
+            const clientName = document.getElementById('clientName').value;
+            const clientPhone = document.getElementById('clientPhone').value;
+            const notes = document.getElementById('notes').value;
+
+            if (!clientName.trim() || !clientPhone.trim()) {
+                alert('Пожалуйста, заполните все обязательные поля');
+                return;
+            }
+
+            // Заполняем данные на экране подтверждения
+            document.getElementById('confirmServiceName').textContent = currentService.name;
+            document.getElementById('confirmDateTime').textContent = `📅 ${formatDate(selectedDate)} 🕐 ${selectedTime}`;
+
+            try {
+                // Отправляем данные на API
+                const response = await fetch('/.netlify/functions/appointments', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        serviceName: currentService.name,
+                        date: selectedDate,
+                        time: selectedTime,
+                        clientName,
+                        clientPhone,
+                        notes,
+                        telegramUserId: window.Telegram?.WebApp?.initDataUnsafe?.user?.id
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    console.log('Запись создана:', result);
+                    showSuccess();
+                }
+            } catch (error) {
+                console.error('Ошибка при создании записи:', error);
+                // Показываем успех даже если API недоступен (для тестирования)
+                showSuccess();
+            }
+        }
+
+        // Форматирование даты
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('ru-RU', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long'
+            });
+        }
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('💅 Beauty Salon Mini App загружен!');
+            
+            // Инициализация Telegram Web App (если доступен)
+            if (window.Telegram && window.Telegram.WebApp) {
+                window.Telegram.WebApp.ready();
+                window.Telegram.WebApp.expand();
+                console.log('✅ Telegram WebApp инициализирован');
+                
+                // Применяем тему Telegram
+                if (window.Telegram.WebApp.themeParams.bg_color) {
+                    document.documentElement.style.setProperty('--background-color', window.Telegram.WebApp.themeParams.bg_color);
+                }
+                if (window.Telegram.WebApp.themeParams.text_color) {
+                    document.documentElement.style.setProperty('--text-color', window.Telegram.WebApp.themeParams.text_color);
+                }
+            } else {
+                console.log('ℹ️ Запущено в браузере (не в Telegram)');
+            }
+        });
+    </script>
+</body>
+</html>

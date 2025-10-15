@@ -1,0 +1,8 @@
+{
+  "name": "beauty-salon-mini-app",
+  "version": "1.0.0",
+  "description": "Telegram Mini App для записи в салон красоты",
+  "keywords": ["telegram", "mini-app", "beauty-salon", "netlify"],
+  "author": "Beauty Salon",
+  "license": "MIT"
+}
